@@ -65,7 +65,6 @@ const editBtn = document.getElementById("edit-btn");
 
 const deleteBtn = document.getElementById("delete-btn");
 
-
 focusForm.addEventListener("submit", function (event) {
   event.preventDefault();
   const goal = focusInput.value.trim();
@@ -85,26 +84,40 @@ function showInput() {
 }
 
 focusForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
-    const goal = focusInput.value.trim();
-    if(goal === ""){
-        alert("Please enter a valid goal");
-        return;
-    }
+  event.preventDefault();
+  const goal = focusInput.value.trim();
+  if (goal === "") {
+    alert("Please enter a valid goal");
+    return;
+  }
 
-    await chrome.storage.local.set({
-        dailyGoal: goal
-    });
-    displayGoal(goal);
-    focusInput.value = "";
+  await chrome.storage.local.set({
+    dailyGoal: goal,
+  });
+  displayGoal(goal);
+  focusInput.value = "";
 });
 
-async function loadGoal(){
-    const result = await chrome.storage.local.get("dailyGoal");
+async function loadGoal() {
+  const result = await chrome.storage.local.get("dailyGoal");
 
-    if(result.dailyGoal){
-        displayGoal(result.dailyGoal);
-        }
-    }
+  if (result.dailyGoal) {
+    displayGoal(result.dailyGoal);
+  }
+}
 
 loadGoal();
+
+editBtn.addEventListener("click", function () {
+  focusInput.value = focusText.textContent;
+  showInput();
+});
+
+deleteBtn.addEventListener("click", async function () {
+  await chrome.storage.local.remove("dailyGoal");
+  focusText.textContent = "";
+  focusInput.value = "";
+  showInput();
+});
+
+

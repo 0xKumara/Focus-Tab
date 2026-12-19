@@ -1,14 +1,12 @@
 {
-    "manifest_version": 3,
-    "name": "Focus Tab",
-    "version": "1.0.0",
-    "description": "A minimalist productivity dashboard for your new tab",
+  "manifest_version": 3,
+  "name": "Focus Tab",
+  "version": "1.0.0",
+  "description": "A minimalist productivity dashboard for your tab.",
 
-    "perqmissions": [
-        "storage"
-    ],
-    "chrome_url_overrides": {
-        "newtab": "index.html"
-    }
+  "permissions": ["storage"],
 
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  }
 }
