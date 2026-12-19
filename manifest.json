@@ -3,6 +3,10 @@
     "name": "Focus Tab",
     "version": "1.0.0",
     "description": "A minimalist productivity dashboard for your new tab",
+
+    "perqmissions": [
+        "storage"
+    ],
     "chrome_url_overrides": {
         "newtab": "index.html"
     }
