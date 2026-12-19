@@ -65,6 +65,7 @@ const editBtn = document.getElementById("edit-btn");
 
 const deleteBtn = document.getElementById("delete-btn");
 
+const cancelBtn = document.getElementById("cancel-btn");
 
 focusForm.addEventListener("submit", function (event) {
   event.preventDefault();
@@ -76,6 +77,7 @@ function displayGoal(goal) {
   focusText.textContent = goal;
   focusForm.hidden = true;
   focusDisplay.hidden = false;
+  cancelBtn.hidden = true;
 }
 
 function showInput() {
@@ -85,26 +87,119 @@ function showInput() {
 }
 
 focusForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
-    const goal = focusInput.value.trim();
-    if(goal === ""){
-        alert("Please enter a valid goal");
-        return;
-    }
+  event.preventDefault();
 
+  const goal = focusInput.value.trim();
+
+  if (goal === "") {
+    alert("Please enter a valid goal.");
+    return;
+  }
+
+  const goalData = {
+    text: goal,
+    date: getTodayDate(),
+  };
+
+  try {
     await chrome.storage.local.set({
-        dailyGoal: goal
+      dailyGoal: goalData,
     });
-    displayGoal(goal);
+
+    displayGoal(goalData.text);
+
     focusInput.value = "";
+  } catch (error) {
+    console.error("Failed to save goal:", error);
+  }
 });
 
-async function loadGoal(){
+async function loadGoal() {
+  try {
     const result = await chrome.storage.local.get("dailyGoal");
 
-    if(result.dailyGoal){
-        displayGoal(result.dailyGoal);
-        }
+    let savedGoal = result.dailyGoal;
+
+    if (!savedGoal) {
+      return;
     }
 
+    // Convert goals saved using our previous format
+    if (typeof savedGoal === "string") {
+      savedGoal = {
+        text: savedGoal,
+        date: getTodayDate(),
+      };
+
+      await chrome.storage.local.set({
+        dailyGoal: savedGoal,
+      });
+    }
+
+    if (savedGoal.date === getTodayDate()) {
+      displayGoal(savedGoal.text);
+    } else {
+      await chrome.storage.local.remove("dailyGoal");
+
+      focusInput.value = "";
+
+      focusText.textContent = "";
+
+      cancelBtn.hidden = true;
+
+      showInput();
+    }
+  } catch (error) {
+    console.error("Failed to load goal:", error);
+  }
+}
+
 loadGoal();
+
+editBtn.addEventListener("click", function () {
+  focusInput.value = focusText.textContent;
+
+  cancelBtn.hidden = false;
+
+  showInput();
+});
+
+cancelBtn.addEventListener("click", function () {
+  focusInput.value = "";
+
+  displayGoal(focusText.textContent);
+});
+
+deleteBtn.addEventListener("click", async function () {
+  const result = confirm("Are you sure?");
+
+  console.log(result);
+  await chrome.storage.local.remove("dailyGoal");
+  focusText.textContent = "";
+  focusInput.value = "";
+  showInput();
+});
+
+function getTodayDate() {
+  const now = new Date();
+
+  const year = now.getFullYear();
+
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+
+  const day = String(now.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+let currentDate = getTodayDate();
+
+setInterval(function () {
+  const today = getTodayDate();
+
+  if (currentDate !== today) {
+    currentDate = today;
+
+    loadGoal();
+  }
+}, 60000);

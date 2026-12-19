@@ -115,3 +115,14 @@ button:hover {
     background-color: #ffe4e4;
     color: #b42318;
 }
+
+#cancel-btn {
+    margin-top: 15px;
+    background-color: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+#cancel-btn:hover {
+    background-color: #e5e7eb;
+}
