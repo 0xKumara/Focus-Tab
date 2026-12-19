@@ -114,10 +114,12 @@ editBtn.addEventListener("click", function () {
 });
 
 deleteBtn.addEventListener("click", async function () {
+  if (deleteBtn.textContent === "Delete") {
+    alert("Are you sure you want to delete the goal?");
+  }
+
   await chrome.storage.local.remove("dailyGoal");
   focusText.textContent = "";
   focusInput.value = "";
   showInput();
 });
-
-
